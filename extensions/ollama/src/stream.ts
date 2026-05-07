@@ -201,9 +201,9 @@ export function createConfiguredOllamaCompatStreamWrapper(
 
   if (ctx.thinkingLevel === "off") {
     streamFn = createOllamaThinkingWrapper(streamFn, false);
-  } else if (ctx.thinkingLevel) {
-    // Any non-off ThinkLevel (minimal, low, medium, high, xhigh, adaptive)
-    // should enable Ollama's native thinking mode.
+  } else if (ctx.thinkingLevel && ctx.model?.reasoning === true) {
+    // Only enable Ollama's native thinking mode for models that explicitly
+    // advertise reasoning support, to avoid 400 errors on non-reasoning models.
     streamFn = createOllamaThinkingWrapper(streamFn, true);
   }
 
@@ -545,10 +545,17 @@ export function buildAssistantMessage(
     }
   }
 
+  let stopReason: StopReason = "stop";
+  if (response.done_reason === "length") {
+    stopReason = "length";
+  }
+  if (toolCalls && toolCalls.length > 0) {
+    stopReason = "toolUse";
+  }
   return buildStreamAssistantMessage({
     model: modelInfo,
     content,
-    stopReason: toolCalls && toolCalls.length > 0 ? "toolUse" : "stop",
+    stopReason,
     usage: buildUsageWithNoCost({
       input: response.prompt_eval_count ?? 0,
       output: response.eval_count ?? 0,
