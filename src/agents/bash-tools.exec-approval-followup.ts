@@ -27,15 +27,17 @@ type ExecApprovalFollowupParams = {
 function buildExecDeniedFollowupPrompt(resultText: string): string {
   return [
     "An async command did not run.",
+    "This is an internal completion event, not a new user message.",
     "Do not run the command again.",
     "There is no new command output.",
     "Do not mention, summarize, or reuse output from any earlier run in this session.",
+    "If this denial is no longer useful because you already gave the user a final answer, reply exactly NO_REPLY.",
     "",
     "Exact completion details:",
     resultText.trim(),
     "",
-    "Reply to the user in a helpful way.",
-    "Explain that the command did not run and why.",
+    "Only reply to the user if they are still waiting on this command.",
+    "When a reply is needed, explain that the command did not run and why.",
     "Do not claim there is new command output.",
   ].join("\n");
 }
@@ -61,16 +63,17 @@ export function buildExecApprovalFollowupPrompt(resultText: string): string {
   }
   return [
     "An async command the user already approved has completed.",
+    "This is an internal completion event, not a new user message.",
     "Do not run the command again.",
-    "If the task requires more steps, continue from this result before replying to the user.",
-    "Only ask the user for help if you are actually blocked.",
+    "If this result is no longer needed because you already gave the user a final answer, reply exactly NO_REPLY.",
+    "If no user-visible follow-up is needed, reply exactly NO_REPLY.",
+    "Only continue the task or reply when the user is still waiting on this result, the result changes what you already told them, or more work is required.",
+    "Only ask the user for help if you are actually blocked and the user is waiting on this task.",
     "",
     "Exact completion details:",
     trimmed,
     "",
-    "Continue the task if needed, then reply to the user in a helpful way.",
-    "If it succeeded, share the relevant output.",
-    "If it failed, explain what went wrong.",
+    "When a reply is needed, keep it brief and focus on the relevant output or failure.",
   ].join("\n");
 }
 

@@ -780,6 +780,10 @@ describe("exec approvals", () => {
     expect(agentCalls[0]?.message).toContain(
       "An async command the user already approved has completed.",
     );
+    expect(agentCalls[0]?.message).toContain(
+      "This is an internal completion event, not a new user message.",
+    );
+    expect(agentCalls[0]?.message).toContain("reply exactly NO_REPLY");
   });
 
   it("continues the original agent session after approved gateway exec completes with an external route", async () => {
@@ -824,8 +828,9 @@ describe("exec approvals", () => {
     );
     expect(typeof agentCalls[0]?.message).toBe("string");
     expect(agentCalls[0]?.message).toContain(
-      "If the task requires more steps, continue from this result before replying to the user.",
+      "Only continue the task or reply when the user is still waiting on this result",
     );
+    expect(agentCalls[0]?.message).toContain("reply exactly NO_REPLY");
     expect(sendMessage).not.toHaveBeenCalled();
   });
 
@@ -901,8 +906,9 @@ describe("exec approvals", () => {
     );
     expect(typeof agentCalls[0]?.message).toBe("string");
     expect(agentCalls[0]?.message).toContain(
-      "If the task requires more steps, continue from this result before replying to the user.",
+      "Only continue the task or reply when the user is still waiting on this result",
     );
+    expect(agentCalls[0]?.message).toContain("reply exactly NO_REPLY");
     expect(sendMessage).not.toHaveBeenCalled();
 
     await expect
@@ -1001,6 +1007,10 @@ describe("exec approvals", () => {
     await expect.poll(() => agentCalls.length, { timeout: 3_000, interval: 20 }).toBe(1);
     expect(typeof agentCalls[0]?.message).toBe("string");
     expect(agentCalls[0]?.message).toContain("An async command did not run.");
+    expect(agentCalls[0]?.message).toContain(
+      "This is an internal completion event, not a new user message.",
+    );
+    expect(agentCalls[0]?.message).toContain("reply exactly NO_REPLY");
     expect(agentCalls[0]?.message).toContain(
       "Do not mention, summarize, or reuse output from any earlier run in this session.",
     );

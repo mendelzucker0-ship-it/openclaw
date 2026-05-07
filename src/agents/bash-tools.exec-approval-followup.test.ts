@@ -26,15 +26,19 @@ describe("exec approval followup", () => {
     );
 
     expect(prompt).toContain("did not run");
+    expect(prompt).toContain("internal completion event, not a new user message");
+    expect(prompt).toContain("reply exactly NO_REPLY");
     expect(prompt).toContain("Do not mention, summarize, or reuse output");
     expect(prompt).not.toContain("already approved has completed");
   });
 
-  it("tells the agent to continue the task before replying when the command succeeds", () => {
+  it("allows silent completion when no user-visible follow-up is needed", () => {
     const prompt = buildExecApprovalFollowupPrompt("Exec finished (gateway id=req-1, code 0)\nok");
 
-    expect(prompt).toContain("continue from this result before replying to the user");
-    expect(prompt).toContain("Continue the task if needed, then reply to the user");
+    expect(prompt).toContain("internal completion event, not a new user message");
+    expect(prompt).toContain("reply exactly NO_REPLY");
+    expect(prompt).toContain("Only continue the task or reply when the user is still waiting");
+    expect(prompt).not.toContain("Continue the task if needed, then reply to the user");
   });
 
   it("keeps followups internal when no external route is available", async () => {
